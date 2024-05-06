@@ -2,11 +2,11 @@
 
 ## Project Management [TC] - Git Useage
 - [ ] Regular commits made showing daily progress
-- [ ] Git commits have logical title
-- [ ] Reasonable explanations of what was accomplished in the git commit description.
+- [ ] Git commits have logical titles
+- [ ] Reasonable explanations of what was accomplished in the git commit descriptions.
 
 
-Proj Man Git Grade [\20]:
+Proj Mgmt Git Grade [\20]:
 
 
 ## Program Internal Documentation [C]
