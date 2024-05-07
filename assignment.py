@@ -1,10 +1,12 @@
 #-----------------------------------------------------------------------------
-# Name:        Assignment Template (assignment.py)
-# Purpose:     A description of your program goes here.
+# Name:        Pointer.
+# Purpose:     This is a puzzle game in which the player needs to find a hidden circle on the screen.
+#              There are arrows on the screen which all point to the circle.
+#              The goal is to trace the direction of the arrows in order to accurately locate the hidden circle.
 #
-# Author:      Your Name
-# Created:     13-Sept-2020
-# Updated:     13-Sept-2020
+# Author:      Carey Cui
+# Created:     07-May-2024
+# Updated:     
 #-----------------------------------------------------------------------------
 #I think this project deserves a level XXXXXX because ...
 #
@@ -13,59 +15,33 @@
 #   ...
 #   ...
 #-----------------------------------------------------------------------------
-import pygame
+import pygame, random
 
-def main():
-    #-----------------------------Setup------------------------------------------------------#
-    """ Set up the game and run the main game loop """
-    pygame.init()      # Prepare the pygame module for use
-    surfaceSize = 480   # Desired physical surface size, in pixels.
-    
-    clock = pygame.time.Clock()  #Force frame rate to be slower
+# pygame setup
+pygame.init()
+screen = pygame.display.set_mode((1280, 720))
+clock = pygame.time.Clock()
+running = True
 
-    # Create surface of (width, height), and its window.
-    mainSurface = pygame.display.set_mode((surfaceSize, surfaceSize))
+# circle variables
+circleRadius = 33
+circlePos = [random.randint(circleRadius, 1280 - circleRadius), random.randint(circleRadius, 720 - circleRadius)]
 
-    #-----------------------------Program Variable Initialization----------------------------#
-    # Set up some data to describe a small circle and its color
-    circleColor = (255, 0, 0)        # A color is a mix of (Red, Green, Blue)
-    
-    #Load an image
-    #Source - https://openmoji.org/library/emoji-1F600/
-    faceImage = pygame.image.load("images/grinning-face_1f600.png")
+while running:
+    # poll for events
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
 
+    # fill the screen with a color to wipe away anything from last frame
+    screen.fill("purple")
 
+    # RENDER YOUR GAME HERE
+    pygame.draw.circle(screen, "red", circlePos, circleRadius)
 
-    #-----------------------------Main Program Loop---------------------------------------------#
-    while True:       
-        #-----------------------------Event Handling-----------------------------------------#
-        ev = pygame.event.poll()    # Look for any event
-        if ev.type == pygame.QUIT:  # Window close button clicked?
-            break                   #   ... leave game loop
+    # flip() the display to put your work on screen
+    pygame.display.flip()
 
+    clock.tick(60) # limits FPS to 60
 
-        #-----------------------------Program Logic---------------------------------------------#
-        # Update your game objects and data structures here...
-
-
-        #-----------------------------Drawing Everything-------------------------------------#
-        # We draw everything from scratch on each frame.
-        # So first fill everything with the background color
-        mainSurface.fill((0, 200, 255))
-
-               
-        # Draw a circle on the surface
-        pygame.draw.circle(mainSurface, circleColor, (50,100), 20)
-        
-        # Draw a face on the screen
-        mainSurface.blit(faceImage, (100,65))
-
-        # Now the surface is ready, tell pygame to display it!
-        pygame.display.flip()
-        
-        clock.tick(60) #Force frame rate to be slower
-
-
-    pygame.quit()     # Once we leave the loop, close the window.
-
-main()
+pygame.quit()
