@@ -15,7 +15,7 @@
 #   ...
 #   ...
 #-----------------------------------------------------------------------------
-import pygame, random
+import pygame, random, math
 
 # pygame setup
 pygame.init()
@@ -27,19 +27,32 @@ running = True
 circleRadius = 33
 circlePos = [random.randint(circleRadius, 1280 - circleRadius), random.randint(circleRadius, 720 - circleRadius)]
 
+# arrow variables
+arrowPos = [640, 360]
+arrowSurface = pygame.Surface((75, 75))
+pygame.draw.polygon(arrowSurface, "purple", [(0, 0), (0, 75), (75 / 2, 0)])
+pygame.draw.polygon(arrowSurface, "purple", [(75, 0), (75, 75), (75 / 2, 0)])
+pygame.draw.polygon(arrowSurface, "purple", [(0, 75), (75, 75), (75 / 2, 50)])
+
 while running:
     # poll for events
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
+        if event.type == pygame.MOUSEBUTTONDOWN:
+            circlePos = [random.randint(circleRadius, 1280 - circleRadius), random.randint(circleRadius, 720 - circleRadius)]
+
+    # game logic
+    rotatedArrowSurface = pygame.transform.rotate(arrowSurface, -(math.degrees(math.atan2(circlePos[1] - (arrowPos[1] + 75 / 2), circlePos[0] - (arrowPos[0] + 75 / 2))) + 90))
 
     # fill the screen with a color to wipe away anything from last frame
     screen.fill("purple")
 
-    # RENDER YOUR GAME HERE
+    # draw game elements
+    screen.blit(rotatedArrowSurface, arrowPos)
     pygame.draw.circle(screen, "red", circlePos, circleRadius)
 
-    # flip() the display to put your work on screen
+    # flip() the display
     pygame.display.flip()
 
     clock.tick(60) # limits FPS to 60
