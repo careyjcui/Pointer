@@ -23,6 +23,10 @@ screen = pygame.display.set_mode((1280, 720))
 clock = pygame.time.Clock()
 running = True
 
+# game variables
+score = 0
+lives = 5
+
 # circle variables
 circleRadius = 33
 circlePos = [random.randint(circleRadius, 1280 - circleRadius), random.randint(circleRadius, 720 - circleRadius)]
@@ -49,6 +53,9 @@ while running:
             if math.sqrt((mousePos[0] - circlePos[0]) ** 2 + (mousePos[1] - circlePos[1]) ** 2) <= circleRadius:
                 discoveredCirclePos = circlePos
                 circlePos = [random.randint(circleRadius, 1280 - circleRadius), random.randint(circleRadius, 720 - circleRadius)]
+                score += 1
+            else:
+                lives -= 1
 
     # game logic
     # rotate the arrows
