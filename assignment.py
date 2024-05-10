@@ -25,10 +25,16 @@ running = True
 
 # text variables
 font = pygame.font.SysFont("Times New Roman", 32)
+largeFont = pygame.font.SysFont("Times New Roman", 64)
+loseText = largeFont.render("Game Over", 1, "black")
+loseRect = loseText.get_rect(midtop = (640, 50))
+restartText = font.render("Restart", 1, "black")
+restartRect = restartText.get_rect(midtop = (640, 600))
 
 # game variables
 score = 0
 lives = 10
+gameState = "normal"
 
 # circle variables
 circleRadius = 50
@@ -47,35 +53,62 @@ rotatedArrowsSurfaces = [None for i in range(6)]
 while running:
     # poll for events
     for event in pygame.event.get():
+        # if the user clicked the exit button
         if event.type == pygame.QUIT:
             running = False
+        
+        # if the user clicked on a mouse button
         if event.type == pygame.MOUSEBUTTONDOWN:
             mousePos = pygame.mouse.get_pos()
-            # collision detection between cursor and hidden circle
-            if math.sqrt((mousePos[0] - circlePos[0]) ** 2 + (mousePos[1] - circlePos[1]) ** 2) <= circleRadius:
-                discoveredCirclePos = circlePos
-                circlePos = [random.randint(circleRadius, 1280 - circleRadius), random.randint(circleRadius, 720 - circleRadius)]
-                score += 1
-            else:
-                lives -= 1
 
-    # game logic
-    # rotate the arrows
-    for i in range(6):
-        rotatedArrowsSurfaces[i] = pygame.transform.rotate(baseArrowSurface, -(math.degrees(math.atan2(circlePos[1] - (arrowsPos[i][1]), circlePos[0] - (arrowsPos[i][0]))) + 90))
+            # check game state
+            if gameState == "normal":
+                # collision detection between cursor and hidden circle
+                if math.sqrt((mousePos[0] - circlePos[0]) ** 2 + (mousePos[1] - circlePos[1]) ** 2) <= circleRadius:
+                    discoveredCirclePos = circlePos
+                    circlePos = [random.randint(circleRadius, 1280 - circleRadius), random.randint(circleRadius, 720 - circleRadius)]
+                    score += 1
+                else:
+                    lives -= 1
+            
+            elif gameState == "lose":
+                # collision detection between cursor and restart button
+                if restartRect.collidepoint(mousePos):
+                    gameState = "normal"
 
-    # fill the screen with a color to wipe away anything from last frame
-    screen.fill("purple")
+    # check game state
+    if gameState == "normal":
+        # game logic
+        # rotate the arrows
+        for i in range(6):
+            rotatedArrowsSurfaces[i] = pygame.transform.rotate(baseArrowSurface, -(math.degrees(math.atan2(circlePos[1] - (arrowsPos[i][1]), circlePos[0] - (arrowsPos[i][0]))) + 90))
 
-    # draw game elements
-    # draw the arrows
-    for i in range(6):
-        screen.blit(rotatedArrowsSurfaces[i], (arrowsPos[i][0] - 75 / 2, arrowsPos[i][1] - 75 / 2))
-    pygame.draw.circle(screen, "red", discoveredCirclePos, circleRadius)
-    scoreText = font.render(f"Score: {score}", 1, "black")
-    screen.blit(scoreText, (1100, 50))
-    livesText = font.render(f"Lives: {lives}", 1, "black")
-    screen.blit(livesText, (50, 50))
+        # lose condition
+        if lives == 0:
+            gameState = "lose"
+
+        # fill the screen with a color to wipe away anything from last frame
+        screen.fill("purple")
+
+        # draw game elements
+        # draw the arrows
+        for i in range(6):
+            screen.blit(rotatedArrowsSurfaces[i], (arrowsPos[i][0] - 75 / 2, arrowsPos[i][1] - 75 / 2))
+        pygame.draw.circle(screen, "red", discoveredCirclePos, circleRadius)
+        # display score and lives
+        scoreText = font.render(f"Score: {score}", 1, "black")
+        screen.blit(scoreText, (1100, 50))
+        livesText = font.render(f"Lives: {lives}", 1, "black")
+        screen.blit(livesText, (50, 50))
+
+    elif gameState == "lose":
+        screen.blit(loseText, loseRect)
+        screen.blit(restartText, restartRect)
+        # reset game variables
+        score = 0
+        lives = 10
+        circlePos = [random.randint(circleRadius, 1280 - circleRadius), random.randint(circleRadius, 720 - circleRadius)]
+        discoveredCirclePos = [-50, -50]
 
     # flip() the display
     pygame.display.flip()
