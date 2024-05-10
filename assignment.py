@@ -23,24 +23,26 @@ screen = pygame.display.set_mode((1280, 720))
 clock = pygame.time.Clock()
 running = True
 
+# text variables
+font = pygame.font.SysFont("Times New Roman", 32)
+
 # game variables
 score = 0
-lives = 5
+lives = 10
 
 # circle variables
-circleRadius = 33
+circleRadius = 50
 circlePos = [random.randint(circleRadius, 1280 - circleRadius), random.randint(circleRadius, 720 - circleRadius)]
 discoveredCirclePos = [-50, -50]
 
 # arrow variables
-arrowsPos = [[320 - 75 / 2, 240 - 75 / 2], [640 - 75 / 2, 240 - 75 / 2], [960 - 75 / 2, 240 - 75 / 2], [320 - 75 / 2, 480 - 75 / 2], [640 - 75 / 2, 480 - 75 / 2], [960 - 75 / 2, 480 - 75 / 2]]
-arrowsSurface = [pygame.Surface((75, 75)), pygame.Surface((75, 75)), pygame.Surface((75, 75)), pygame.Surface((75, 75)), pygame.Surface((75, 75)), pygame.Surface((75, 75))]
-# draw the arrows on their surfaces
-for i in range(6):
-    pygame.draw.polygon(arrowsSurface[i], "purple", [(0, 0), (0, 75), (75 / 2, 0)])
-    pygame.draw.polygon(arrowsSurface[i], "purple", [(75, 0), (75, 75), (75 / 2, 0)])
-    pygame.draw.polygon(arrowsSurface[i], "purple", [(0, 75), (75, 75), (75 / 2, 50)])
-rotatedArrowsSurface = [None for i in range(6)]
+arrowsPos = [[320, 240], [640, 240], [960, 240], [320, 480], [640, 480], [960, 480]]
+baseArrowSurface = pygame.Surface((75, 75))
+# draw the arrow on the base surface
+pygame.draw.polygon(baseArrowSurface, "purple", [(0, 0), (0, 75), (75 / 2, 0)])
+pygame.draw.polygon(baseArrowSurface, "purple", [(75, 0), (75, 75), (75 / 2, 0)])
+pygame.draw.polygon(baseArrowSurface, "purple", [(0, 75), (75, 75), (75 / 2, 50)])
+rotatedArrowsSurfaces = [None for i in range(6)]
 
 while running:
     # poll for events
@@ -60,7 +62,7 @@ while running:
     # game logic
     # rotate the arrows
     for i in range(6):
-        rotatedArrowsSurface[i] = pygame.transform.rotate(arrowsSurface[i], -(math.degrees(math.atan2(circlePos[1] - (arrowsPos[i][1] + 75 / 2), circlePos[0] - (arrowsPos[i][0] + 75 / 2))) + 90))
+        rotatedArrowsSurfaces[i] = pygame.transform.rotate(baseArrowSurface, -(math.degrees(math.atan2(circlePos[1] - (arrowsPos[i][1]), circlePos[0] - (arrowsPos[i][0]))) + 90))
 
     # fill the screen with a color to wipe away anything from last frame
     screen.fill("purple")
@@ -68,8 +70,12 @@ while running:
     # draw game elements
     # draw the arrows
     for i in range(6):
-        screen.blit(rotatedArrowsSurface[i], arrowsPos[i])
+        screen.blit(rotatedArrowsSurfaces[i], (arrowsPos[i][0] - 75 / 2, arrowsPos[i][1] - 75 / 2))
     pygame.draw.circle(screen, "red", discoveredCirclePos, circleRadius)
+    scoreText = font.render(f"Score: {score}", 1, "black")
+    screen.blit(scoreText, (1100, 50))
+    livesText = font.render(f"Lives: {lives}", 1, "black")
+    screen.blit(livesText, (50, 50))
 
     # flip() the display
     pygame.display.flip()
