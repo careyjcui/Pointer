@@ -23,6 +23,11 @@ screen = pygame.display.set_mode((1280, 720))
 clock = pygame.time.Clock()
 running = True
 
+# music and sounds
+pygame.mixer.init()
+music = pygame.mixer.Sound("Assets/background music.mp3")
+music.play(-1)
+
 # text variables
 font = pygame.font.SysFont("Times New Roman", 32)
 largeFont = pygame.font.SysFont("Times New Roman", 64)
@@ -108,7 +113,6 @@ while running:
         for i in range(6):
             screen.blit(rotatedArrowsSurfaces[i], (arrowsPos[i][0] - 75 / 2, arrowsPos[i][1] - 75 / 2))
         pygame.draw.circle(screen, "red", discoveredCirclePos, circleRadius)
-        pygame.draw.circle(screen, "orange", circlePos, circleRadius)
         # display score and lives
         scoreText = font.render(f"Score: {score}", 1, "black")
         screen.blit(scoreText, (1100, 50))
