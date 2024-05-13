@@ -26,15 +26,21 @@ running = True
 # text variables
 font = pygame.font.SysFont("Times New Roman", 32)
 largeFont = pygame.font.SysFont("Times New Roman", 64)
+titleText = largeFont.render("Pointer", 1, "black")
+titleRect = titleText.get_rect(midtop = (640, 100))
+playText = font.render("Play", 1, "black")
+playRect = playText.get_rect(midtop = (640, 300))
 loseText = largeFont.render("Game Over", 1, "black")
 loseRect = loseText.get_rect(midtop = (640, 50))
 restartText = font.render("Restart", 1, "black")
 restartRect = restartText.get_rect(midtop = (640, 600))
+returnText = font.render("Return", 1, "black")
+returnRect = returnText.get_rect(midtop = (640, 650))
 
 # game variables
 score = 0
 lives = 10
-gameState = "normal"
+gameState = "start"
 
 # circle variables
 circleRadius = 50
@@ -70,11 +76,18 @@ while running:
                     score += 1
                 else:
                     lives -= 1
+
+            elif gameState == "start":
+                # collision detection between cursor and play button
+                if playRect.collidepoint(mousePos):
+                    gameState = "normal"
             
             elif gameState == "lose":
                 # collision detection between cursor and restart button
                 if restartRect.collidepoint(mousePos):
                     gameState = "normal"
+                if returnRect.collidepoint(mousePos):
+                    gameState = "start"
 
     # check game state
     if gameState == "normal":
@@ -95,15 +108,22 @@ while running:
         for i in range(6):
             screen.blit(rotatedArrowsSurfaces[i], (arrowsPos[i][0] - 75 / 2, arrowsPos[i][1] - 75 / 2))
         pygame.draw.circle(screen, "red", discoveredCirclePos, circleRadius)
+        pygame.draw.circle(screen, "orange", circlePos, circleRadius)
         # display score and lives
         scoreText = font.render(f"Score: {score}", 1, "black")
         screen.blit(scoreText, (1100, 50))
         livesText = font.render(f"Lives: {lives}", 1, "black")
         screen.blit(livesText, (50, 50))
 
+    elif gameState == "start":
+        screen.fill("purple")
+        screen.blit(titleText, titleRect)
+        screen.blit(playText, playRect)
+
     elif gameState == "lose":
         screen.blit(loseText, loseRect)
         screen.blit(restartText, restartRect)
+        screen.blit(returnText, returnRect)
         # reset game variables
         score = 0
         lives = 10
