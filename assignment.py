@@ -36,6 +36,8 @@ titleText = largeFont.render("Pointer", 1, "black")
 titleRect = titleText.get_rect(midtop = (640, 100))
 playText = font.render("Play", 1, "black")
 playRect = playText.get_rect(midtop = (640, 300))
+instructionsText = font.render("How to play", 1, "black")
+instructionsRect = instructionsText.get_rect(midtop = (640, 400))
 loseText = largeFont.render("Game Over", 1, "black")
 loseRect = loseText.get_rect(midtop = (640, 50))
 restartText = font.render("Restart", 1, "black")
@@ -87,11 +89,20 @@ while running:
                 # collision detection between cursor and play button
                 if playRect.collidepoint(mousePos):
                     gameState = "normal"
+                # collision detection between cursor and instructions button
+                if instructionsRect.collidepoint(mousePos):
+                    gameState = "instructions"
+
+            elif gameState == "instructions":
+                # collision detection between cursor and return button
+                if returnRect.collidepoint(mousePos):
+                    gameState = "start"
             
             elif gameState == "lose":
                 # collision detection between cursor and restart button
                 if restartRect.collidepoint(mousePos):
                     gameState = "normal"
+                # collision detection between cursor and return button
                 if returnRect.collidepoint(mousePos):
                     gameState = "start"
 
@@ -115,6 +126,7 @@ while running:
         for i in range(6):
             screen.blit(rotatedArrowsSurfaces[i], (arrowsPos[i][0] - 75 / 2, arrowsPos[i][1] - 75 / 2))
         pygame.draw.circle(screen, "red", discoveredCirclePos, circleRadius)
+        # pygame.draw.circle(screen, "orange", circlePos, circleRadius)
         # display score and lives
         scoreText = font.render(f"Score: {score}", 1, "black")
         screen.blit(scoreText, (1100, 50))
@@ -125,6 +137,11 @@ while running:
         screen.fill("purple")
         screen.blit(titleText, titleRect)
         screen.blit(playText, playRect)
+        screen.blit(instructionsText, instructionsRect)
+
+    elif gameState == "instructions":
+        screen.fill("purple")
+        screen.blit(returnText, returnRect)
 
     elif gameState == "lose":
         screen.blit(loseText, loseRect)
