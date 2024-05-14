@@ -27,6 +27,7 @@ running = True
 pygame.mixer.init()
 music = pygame.mixer.Sound("Assets/background music.mp3")
 music.play(-1)
+loseSound = pygame.mixer.Sound("Assets/lose.mp3")
 
 # text variables
 font = pygame.font.SysFont("Times New Roman", 32)
@@ -103,6 +104,7 @@ while running:
 
         # lose condition
         if lives == 0:
+            loseSound.play()
             gameState = "lose"
 
         # fill the screen with a color to wipe away anything from last frame
