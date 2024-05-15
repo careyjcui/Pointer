@@ -34,16 +34,21 @@ font = pygame.font.SysFont("Times New Roman", 32)
 largeFont = pygame.font.SysFont("Times New Roman", 64)
 titleText = largeFont.render("Pointer", 1, "black")
 titleRect = titleText.get_rect(midtop = (640, 100))
-playText = font.render("Play", 1, "black")
-playRect = playText.get_rect(midtop = (640, 300))
-instructionsText = font.render("How to play", 1, "black")
-instructionsRect = instructionsText.get_rect(midtop = (640, 400))
+playButton = font.render("Play", 1, "black")
+playRect = playButton.get_rect(midtop = (640, 300))
+instructionsButton = font.render("How to play", 1, "black")
+instructionsRect = instructionsButton.get_rect(midtop = (640, 400))
+difficultyText = largeFont.render("Select difficulty", 1, "black")
+difficultyRect = difficultyText.get_rect(midtop = (640, 100))
+instructionsTitle = largeFont.render("How to play", 1, "black")
+instructionsTitleRect = instructionsTitle.get_rect(midtop = (640, 100))
+instructionsText = ["The goal of this game is to find the hidden circles on the screen.", "You cannot see the circles, only the arrows can.", "Click on the spot where all the arrows are pointing towards to reveal the circle.", "Be careful, if you click on an incorrect location you will lose a life!"]
 loseText = largeFont.render("Game Over", 1, "black")
 loseRect = loseText.get_rect(midtop = (640, 50))
-restartText = font.render("Restart", 1, "black")
-restartRect = restartText.get_rect(midtop = (640, 600))
-returnText = font.render("Return", 1, "black")
-returnRect = returnText.get_rect(midtop = (640, 650))
+restartButton = font.render("Restart", 1, "black")
+restartRect = restartButton.get_rect(midtop = (640, 600))
+returnButton = font.render("Return", 1, "black")
+returnRect = returnButton.get_rect(midtop = (640, 650))
 
 # game variables
 score = 0
@@ -88,7 +93,7 @@ while running:
             elif gameState == "start":
                 # collision detection between cursor and play button
                 if playRect.collidepoint(mousePos):
-                    gameState = "normal"
+                    gameState = "difficulty"
                 # collision detection between cursor and instructions button
                 if instructionsRect.collidepoint(mousePos):
                     gameState = "instructions"
@@ -136,17 +141,25 @@ while running:
     elif gameState == "start":
         screen.fill("purple")
         screen.blit(titleText, titleRect)
-        screen.blit(playText, playRect)
-        screen.blit(instructionsText, instructionsRect)
+        screen.blit(playButton, playRect)
+        screen.blit(instructionsButton, instructionsRect)
+
+    elif gameState == "difficulty":
+        pass
 
     elif gameState == "instructions":
         screen.fill("purple")
-        screen.blit(returnText, returnRect)
+        screen.blit(instructionsTitle, instructionsTitleRect)
+        # render the instructions by line
+        for i in range(len(instructionsText)):
+            instructions = font.render(instructionsText[i], 1, "black")
+            screen.blit(instructions, (100, 300 + 50 * i))
+        screen.blit(returnButton, returnRect)
 
     elif gameState == "lose":
         screen.blit(loseText, loseRect)
-        screen.blit(restartText, restartRect)
-        screen.blit(returnText, returnRect)
+        screen.blit(restartButton, restartRect)
+        screen.blit(returnButton, returnRect)
         # reset game variables
         score = 0
         lives = 10
