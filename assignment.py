@@ -29,17 +29,21 @@ music = pygame.mixer.Sound("Assets/background music.mp3")
 music.play(-1)
 loseSound = pygame.mixer.Sound("Assets/lose.mp3")
 
-# text variables
+# texts and buttons
 font = pygame.font.SysFont("Times New Roman", 32)
 largeFont = pygame.font.SysFont("Times New Roman", 64)
-titleText = largeFont.render("Pointer", 1, "black")
-titleRect = titleText.get_rect(midtop = (640, 100))
+gameTitle = largeFont.render("Pointer", 1, "black")
+gameTitleRect = gameTitle.get_rect(midtop = (640, 100))
 playButton = font.render("Play", 1, "black")
 playRect = playButton.get_rect(midtop = (640, 300))
 instructionsButton = font.render("How to play", 1, "black")
 instructionsRect = instructionsButton.get_rect(midtop = (640, 400))
 difficultyText = largeFont.render("Select difficulty", 1, "black")
 difficultyRect = difficultyText.get_rect(midtop = (640, 100))
+normalButton = font.render("Normal", 1, "black")
+normalRect = normalButton.get_rect(midtop = (640, 300))
+hardButton = font.render("Hard", 1, "black")
+hardRect = hardButton.get_rect(midtop = (640, 350))
 instructionsTitle = largeFont.render("How to play", 1, "black")
 instructionsTitleRect = instructionsTitle.get_rect(midtop = (640, 100))
 instructionsText = ["The goal of this game is to find the hidden circles on the screen.", "You cannot see the circles, only the arrows can.", "Click on the spot where all the arrows are pointing towards to reveal the circle.", "Be careful, if you click on an incorrect location you will lose a life!"]
@@ -53,7 +57,9 @@ returnRect = returnButton.get_rect(midtop = (640, 650))
 # game variables
 score = 0
 lives = 10
+difficulty = 0
 gameState = "start"
+frameCount = 0
 
 # circle variables
 circleRadius = 50
@@ -61,7 +67,7 @@ circlePos = [random.randint(circleRadius, 1280 - circleRadius), random.randint(c
 discoveredCirclePos = [-50, -50]
 
 # arrow variables
-arrowsPos = [[320, 240], [640, 240], [960, 240], [320, 480], [640, 480], [960, 480]]
+arrowsPos = [None for i in range(6)]
 baseArrowSurface = pygame.Surface((75, 75))
 # draw the arrow on the base surface
 pygame.draw.polygon(baseArrowSurface, "purple", [(0, 0), (0, 75), (75 / 2, 0)])
@@ -81,7 +87,7 @@ while running:
             mousePos = pygame.mouse.get_pos()
 
             # check game state
-            if gameState == "normal":
+            if gameState == "game":
                 # collision detection between cursor and hidden circle
                 if math.sqrt((mousePos[0] - circlePos[0]) ** 2 + (mousePos[1] - circlePos[1]) ** 2) <= circleRadius:
                     discoveredCirclePos = circlePos
@@ -98,6 +104,20 @@ while running:
                 if instructionsRect.collidepoint(mousePos):
                     gameState = "instructions"
 
+            elif gameState == "difficulty":
+                # collision detection between cursor and normal button
+                if normalRect.collidepoint(mousePos):
+                    gameState = "game"
+                    difficulty = 0
+                    arrowsPos = [[320, 240], [640, 240], [960, 240], [320, 480], [640, 480], [960, 480]]
+                # collision detection between cursor and hard button
+                if hardRect.collidepoint(mousePos):
+                    gameState = "game"
+                    difficulty = 1
+                # collision detection between cursor and return button
+                if returnRect.collidepoint(mousePos):
+                    gameState = "start"
+
             elif gameState == "instructions":
                 # collision detection between cursor and return button
                 if returnRect.collidepoint(mousePos):
@@ -106,14 +126,19 @@ while running:
             elif gameState == "lose":
                 # collision detection between cursor and restart button
                 if restartRect.collidepoint(mousePos):
-                    gameState = "normal"
+                    gameState = "game"
                 # collision detection between cursor and return button
                 if returnRect.collidepoint(mousePos):
                     gameState = "start"
 
     # check game state
-    if gameState == "normal":
+    if gameState == "game":
         # game logic
+        # move the arrows in a circle
+        if difficulty == 1:
+            for i in range(6):
+                arrowsPos[i] = [640 + math.cos(math.radians(frameCount / 2 + i * 60)) * 250, 360 + math.sin(math.radians(frameCount / 2 + i * 60)) * 250]
+
         # rotate the arrows
         for i in range(6):
             rotatedArrowsSurfaces[i] = pygame.transform.rotate(baseArrowSurface, -(math.degrees(math.atan2(circlePos[1] - (arrowsPos[i][1]), circlePos[0] - (arrowsPos[i][0]))) + 90))
@@ -140,12 +165,16 @@ while running:
 
     elif gameState == "start":
         screen.fill("purple")
-        screen.blit(titleText, titleRect)
+        screen.blit(gameTitle, gameTitleRect)
         screen.blit(playButton, playRect)
         screen.blit(instructionsButton, instructionsRect)
 
     elif gameState == "difficulty":
-        pass
+        screen.fill("purple")
+        screen.blit(difficultyText, difficultyRect)
+        screen.blit(normalButton, normalRect)
+        screen.blit(hardButton, hardRect)
+        screen.blit(returnButton, returnRect)
 
     elif gameState == "instructions":
         screen.fill("purple")
@@ -163,6 +192,7 @@ while running:
         # reset game variables
         score = 0
         lives = 10
+        frameCount = 0
         circlePos = [random.randint(circleRadius, 1280 - circleRadius), random.randint(circleRadius, 720 - circleRadius)]
         discoveredCirclePos = [-50, -50]
 
@@ -170,5 +200,6 @@ while running:
     pygame.display.flip()
 
     clock.tick(60) # limits FPS to 60
+    frameCount += 1
 
 pygame.quit()
