@@ -44,6 +44,8 @@ normalButton = font.render("Normal", 1, "black")
 normalRect = normalButton.get_rect(midtop = (640, 300))
 hardButton = font.render("Hard", 1, "black")
 hardRect = hardButton.get_rect(midtop = (640, 350))
+extremeButton = font.render("Extreme", 1, "black")
+extremeRect = extremeButton.get_rect(midtop = (640, 400))
 instructionsTitle = largeFont.render("How to play", 1, "black")
 instructionsTitleRect = instructionsTitle.get_rect(midtop = (640, 100))
 instructionsText = ["The goal of this game is to find the hidden circles on the screen.", "You cannot see the circles, only the arrows can.", "Click on the spot where all the arrows are pointing towards to reveal the circle.", "Be careful, if you click on an incorrect location you will lose a life!"]
@@ -64,7 +66,9 @@ frameCount = 0
 # circle variables
 circleRadius = 50
 circlePos = [random.randint(circleRadius, 1280 - circleRadius), random.randint(circleRadius, 720 - circleRadius)]
+circleSpeed = [0, 0]
 discoveredCirclePos = [-50, -50]
+discoveredCircleSpeed = [0, 0]
 
 # arrow variables
 arrowsPos = [None for i in range(6)]
@@ -91,7 +95,9 @@ while running:
                 # collision detection between cursor and hidden circle
                 if math.sqrt((mousePos[0] - circlePos[0]) ** 2 + (mousePos[1] - circlePos[1]) ** 2) <= circleRadius:
                     discoveredCirclePos = circlePos
+                    discoveredCircleSpeed = circleSpeed
                     circlePos = [random.randint(circleRadius, 1280 - circleRadius), random.randint(circleRadius, 720 - circleRadius)]
+                    circleSpeed = [random.random() * 2 + 3, random.random() * 2 + 3]
                     score += 1
                 else:
                     lives -= 1
@@ -110,10 +116,18 @@ while running:
                     gameState = "game"
                     difficulty = 0
                     arrowsPos = [[320, 240], [640, 240], [960, 240], [320, 480], [640, 480], [960, 480]]
+                    circleSpeed = [0, 0]
                 # collision detection between cursor and hard button
                 if hardRect.collidepoint(mousePos):
                     gameState = "game"
                     difficulty = 1
+                    circleSpeed = [0, 0]
+                # collision detection between cursor and extreme button
+                if extremeRect.collidepoint(mousePos):
+                    gameState = "game"
+                    difficulty = 2
+                    arrowsPos = [[320, 240], [640, 240], [960, 240], [320, 480], [640, 480], [960, 480]]
+                    circleSpeed = [random.random() * 2 + 3, random.random() * 2 + 3]
                 # collision detection between cursor and return button
                 if returnRect.collidepoint(mousePos):
                     gameState = "start"
@@ -134,14 +148,32 @@ while running:
     # check game state
     if gameState == "game":
         # game logic
-        # move the arrows in a circle
+        # move the circles
+        if difficulty == 2:
+            # move the hidden and discovered circles
+            circlePos[0] += circleSpeed[0]
+            circlePos[1] += circleSpeed[1]
+            discoveredCirclePos[0] += discoveredCircleSpeed[0]
+            discoveredCirclePos[1] += discoveredCircleSpeed[1]
+
+            # bounce the circles off the edge
+            if circlePos[0] < circleRadius or circlePos[0] > 1280 - circleRadius:
+                circleSpeed[0] *= -1
+            if circlePos[1] < circleRadius or circlePos[1] > 720 - circleRadius:
+                circleSpeed[1] *= -1
+            if discoveredCirclePos[0] < circleRadius or discoveredCirclePos[0] > 1280 - circleRadius:
+                discoveredCircleSpeed[0] *= -1
+            if discoveredCirclePos[1] < circleRadius or discoveredCirclePos[1] > 720 - circleRadius:
+                discoveredCircleSpeed[1] *= -1
+
+        # move the arrows
         if difficulty == 1:
             for i in range(6):
                 arrowsPos[i] = [640 + math.cos(math.radians(frameCount / 2 + i * 60)) * 250, 360 + math.sin(math.radians(frameCount / 2 + i * 60)) * 250]
 
         # rotate the arrows
         for i in range(6):
-            rotatedArrowsSurfaces[i] = pygame.transform.rotate(baseArrowSurface, -(math.degrees(math.atan2(circlePos[1] - (arrowsPos[i][1]), circlePos[0] - (arrowsPos[i][0]))) + 90))
+            rotatedArrowsSurfaces[i] = pygame.transform.rotate(baseArrowSurface, -(math.degrees(math.atan2(circlePos[1] - arrowsPos[i][1], circlePos[0] - arrowsPos[i][0])) + 90))
 
         # lose condition
         if lives == 0:
@@ -156,7 +188,9 @@ while running:
         for i in range(6):
             screen.blit(rotatedArrowsSurfaces[i], (arrowsPos[i][0] - 75 / 2, arrowsPos[i][1] - 75 / 2))
         pygame.draw.circle(screen, "red", discoveredCirclePos, circleRadius)
-        # pygame.draw.circle(screen, "orange", circlePos, circleRadius)
+        pygame.draw.circle(screen, "orange", circlePos, circleRadius)
+        # for i in range(6):
+        #     pygame.draw.line(screen, "blue", arrowsPos[i], circlePos)
         # display score and lives
         scoreText = font.render(f"Score: {score}", 1, "black")
         screen.blit(scoreText, (1100, 50))
@@ -174,6 +208,7 @@ while running:
         screen.blit(difficultyText, difficultyRect)
         screen.blit(normalButton, normalRect)
         screen.blit(hardButton, hardRect)
+        screen.blit(extremeButton, extremeRect)
         screen.blit(returnButton, returnRect)
 
     elif gameState == "instructions":
@@ -195,6 +230,7 @@ while running:
         frameCount = 0
         circlePos = [random.randint(circleRadius, 1280 - circleRadius), random.randint(circleRadius, 720 - circleRadius)]
         discoveredCirclePos = [-50, -50]
+        discoveredCircleSpeed = [0, 0]
 
     # flip() the display
     pygame.display.flip()
