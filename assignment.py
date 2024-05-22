@@ -42,10 +42,16 @@ difficultyText = largeFont.render("Select difficulty", 1, "black")
 difficultyRect = difficultyText.get_rect(midtop = (640, 100))
 normalButton = font.render("Normal", 1, "black")
 normalRect = normalButton.get_rect(midtop = (640, 300))
+normalText = ["The arrows stay still", "The circle stays still"]
 hardButton = font.render("Hard", 1, "black")
 hardRect = hardButton.get_rect(midtop = (640, 350))
+hardText = ["The arrows rotate", "The circle stays still"]
 extremeButton = font.render("Extreme", 1, "black")
 extremeRect = extremeButton.get_rect(midtop = (640, 400))
+extremeText = ["The arrows stay still", "The circle bounces"]
+impossibleButton = font.render("Impossible", 1, "black")
+impossibleRect = impossibleButton.get_rect(midtop = (640, 450))
+impossibleText = ["The arrows rotate", "The circle bounces"]
 instructionsTitle = largeFont.render("How to play", 1, "black")
 instructionsTitleRect = instructionsTitle.get_rect(midtop = (640, 100))
 instructionsText = ["The goal of this game is to find the hidden circles on the screen.", "You cannot see the circles, only the arrows can.", "Click on the spot where all the arrows are pointing towards to reveal the circle.", "Be careful, if you click on an incorrect location you will lose a life!"]
@@ -97,7 +103,7 @@ while running:
                     discoveredCirclePos = circlePos
                     discoveredCircleSpeed = circleSpeed
                     circlePos = [random.randint(circleRadius, 1280 - circleRadius), random.randint(circleRadius, 720 - circleRadius)]
-                    circleSpeed = [random.random() * 2 + 3, random.random() * 2 + 3]
+                    circleSpeed = [random.random() * 2 + 1, random.random() * 2 + 1]
                     score += 1
                 else:
                     lives -= 1
@@ -127,7 +133,12 @@ while running:
                     gameState = "game"
                     difficulty = 2
                     arrowsPos = [[320, 240], [640, 240], [960, 240], [320, 480], [640, 480], [960, 480]]
-                    circleSpeed = [random.random() * 2 + 3, random.random() * 2 + 3]
+                    circleSpeed = [random.random() * 2 + 1, random.random() * 2 + 1]
+                # collision detection between cursor and impossible button
+                if impossibleRect.collidepoint(mousePos):
+                    gameState = "game"
+                    difficulty = 3
+                    circleSpeed = [random.random() * 2 + 1, random.random() * 2 + 1]
                 # collision detection between cursor and return button
                 if returnRect.collidepoint(mousePos):
                     gameState = "start"
@@ -149,7 +160,7 @@ while running:
     if gameState == "game":
         # game logic
         # move the circles
-        if difficulty == 2:
+        if difficulty == 2 or difficulty == 3:
             # move the hidden and discovered circles
             circlePos[0] += circleSpeed[0]
             circlePos[1] += circleSpeed[1]
@@ -167,7 +178,7 @@ while running:
                 discoveredCircleSpeed[1] *= -1
 
         # move the arrows
-        if difficulty == 1:
+        if difficulty == 1 or difficulty == 3:
             for i in range(6):
                 arrowsPos[i] = [640 + math.cos(math.radians(frameCount / 2 + i * 60)) * 250, 360 + math.sin(math.radians(frameCount / 2 + i * 60)) * 250]
 
@@ -199,20 +210,45 @@ while running:
 
     elif gameState == "start":
         screen.fill("purple")
+        # draw game elements
         screen.blit(gameTitle, gameTitleRect)
         screen.blit(playButton, playRect)
         screen.blit(instructionsButton, instructionsRect)
 
     elif gameState == "difficulty":
+        mousePos = pygame.mouse.get_pos()
         screen.fill("purple")
+        # draw game elements
         screen.blit(difficultyText, difficultyRect)
         screen.blit(normalButton, normalRect)
         screen.blit(hardButton, hardRect)
         screen.blit(extremeButton, extremeRect)
+        screen.blit(impossibleButton, impossibleRect)
         screen.blit(returnButton, returnRect)
+        # display normal difficulty information
+        if normalRect.collidepoint(mousePos):
+            for i in range(len(normalText)):
+                description = font.render(normalText[i], 1, "black")
+                screen.blit(description, (100, 300 + 50 * i))
+        # display hard difficulty information
+        if hardRect.collidepoint(mousePos):
+            for i in range(len(hardText)):
+                description = font.render(hardText[i], 1, "black")
+                screen.blit(description, (100, 300 + 50 * i))
+        # display extreme difficulty information
+        if extremeRect.collidepoint(mousePos):
+            for i in range(len(extremeText)):
+                description = font.render(extremeText[i], 1, "black")
+                screen.blit(description, (100, 300 + 50 * i))
+        # display impossible difficulty information
+        if impossibleRect.collidepoint(mousePos):
+            for i in range(len(impossibleText)):
+                description = font.render(impossibleText[i], 1, "black")
+                screen.blit(description, (100, 300 + 50 * i))
 
     elif gameState == "instructions":
         screen.fill("purple")
+        # display instructions
         screen.blit(instructionsTitle, instructionsTitleRect)
         # render the instructions by line
         for i in range(len(instructionsText)):
@@ -221,6 +257,7 @@ while running:
         screen.blit(returnButton, returnRect)
 
     elif gameState == "lose":
+        # draw game elements
         screen.blit(loseText, loseRect)
         screen.blit(restartButton, restartRect)
         screen.blit(returnButton, returnRect)
