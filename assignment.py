@@ -38,6 +38,8 @@ playButton = font.render("Play", 1, "black")
 playRect = playButton.get_rect(midtop = (640, 300))
 instructionsButton = font.render("How to play", 1, "black")
 instructionsRect = instructionsButton.get_rect(midtop = (640, 400))
+resetButton = font.render("Reset game", 1, "red")
+resetRect = resetButton.get_rect(midtop = (640, 600))
 difficultyText = largeFont.render("Select difficulty", 1, "black")
 difficultyRect = difficultyText.get_rect(midtop = (640, 100))
 normalButton = font.render("Normal", 1, "black")
@@ -68,7 +70,13 @@ lives = 10
 difficulty = 0
 gameState = "start"
 frameCount = 0
+# read highscores from save file
+file = open("savefile.txt", "r")
+saveData = file.readline().split(" ")
+file.close()
 highscores = [0, 0, 0, 0]
+for i in range(4):
+    highscores[i] = int(saveData[i])
 
 # circle variables
 circleRadius = 50
@@ -116,6 +124,9 @@ while running:
                 # collision detection between cursor and instructions button
                 if instructionsRect.collidepoint(mousePos):
                     gameState = "instructions"
+                # collision detection between cursor and reset button
+                if resetRect.collidepoint(mousePos):
+                    highscores = [0, 0, 0, 0]
 
             elif gameState == "difficulty":
                 # collision detection between cursor and normal button
@@ -214,6 +225,7 @@ while running:
         screen.blit(gameTitle, gameTitleRect)
         screen.blit(playButton, playRect)
         screen.blit(instructionsButton, instructionsRect)
+        screen.blit(resetButton, resetRect)
 
     elif gameState == "difficulty":
         mousePos = pygame.mouse.get_pos()
@@ -287,3 +299,8 @@ while running:
     clock.tick(60) # limits FPS to 60
 
 pygame.quit()
+
+# write highscores to save file
+file = open("savefile.txt", "w")
+file.write(f"{highscores[0]} {highscores[1]} {highscores[2]} {highscores[3]}")
+file.close()
