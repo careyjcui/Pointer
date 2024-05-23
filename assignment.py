@@ -68,11 +68,12 @@ lives = 10
 difficulty = 0
 gameState = "start"
 frameCount = 0
+highscores = [0, 0, 0, 0]
 
 # circle variables
 circleRadius = 50
 circlePos = [random.randint(circleRadius, 1280 - circleRadius), random.randint(circleRadius, 720 - circleRadius)]
-circleSpeed = [0, 0]
+circleSpeed = [random.random() * 2 + 1, random.random() * 2 + 1]
 discoveredCirclePos = [-50, -50]
 discoveredCircleSpeed = [0, 0]
 
@@ -122,23 +123,19 @@ while running:
                     gameState = "game"
                     difficulty = 0
                     arrowsPos = [[320, 240], [640, 240], [960, 240], [320, 480], [640, 480], [960, 480]]
-                    circleSpeed = [0, 0]
                 # collision detection between cursor and hard button
                 if hardRect.collidepoint(mousePos):
                     gameState = "game"
                     difficulty = 1
-                    circleSpeed = [0, 0]
                 # collision detection between cursor and extreme button
                 if extremeRect.collidepoint(mousePos):
                     gameState = "game"
                     difficulty = 2
                     arrowsPos = [[320, 240], [640, 240], [960, 240], [320, 480], [640, 480], [960, 480]]
-                    circleSpeed = [random.random() * 2 + 1, random.random() * 2 + 1]
                 # collision detection between cursor and impossible button
                 if impossibleRect.collidepoint(mousePos):
                     gameState = "game"
                     difficulty = 3
-                    circleSpeed = [random.random() * 2 + 1, random.random() * 2 + 1]
                 # collision detection between cursor and return button
                 if returnRect.collidepoint(mousePos):
                     gameState = "start"
@@ -191,6 +188,9 @@ while running:
             loseSound.play()
             gameState = "lose"
 
+        # increment frame counter
+        frameCount += 1
+
         # fill the screen with a color to wipe away anything from last frame
         screen.fill("purple")
 
@@ -230,21 +230,29 @@ while running:
             for i in range(len(normalText)):
                 description = font.render(normalText[i], 1, "black")
                 screen.blit(description, (100, 300 + 50 * i))
+            highscore = font.render(f"Highscore: {highscores[0]}", 1, "black")
+            screen.blit(highscore, (100, 450))
         # display hard difficulty information
         if hardRect.collidepoint(mousePos):
             for i in range(len(hardText)):
                 description = font.render(hardText[i], 1, "black")
                 screen.blit(description, (100, 300 + 50 * i))
+            highscore = font.render(f"Highscore: {highscores[1]}", 1, "black")
+            screen.blit(highscore, (100, 450))
         # display extreme difficulty information
         if extremeRect.collidepoint(mousePos):
             for i in range(len(extremeText)):
                 description = font.render(extremeText[i], 1, "black")
                 screen.blit(description, (100, 300 + 50 * i))
+            highscore = font.render(f"Highscore: {highscores[2]}", 1, "black")
+            screen.blit(highscore, (100, 450))
         # display impossible difficulty information
         if impossibleRect.collidepoint(mousePos):
             for i in range(len(impossibleText)):
                 description = font.render(impossibleText[i], 1, "black")
                 screen.blit(description, (100, 300 + 50 * i))
+            highscore = font.render(f"Highscore: {highscores[3]}", 1, "black")
+            screen.blit(highscore, (100, 450))
 
     elif gameState == "instructions":
         screen.fill("purple")
@@ -261,11 +269,15 @@ while running:
         screen.blit(loseText, loseRect)
         screen.blit(restartButton, restartRect)
         screen.blit(returnButton, returnRect)
+        # update highscore
+        if score > highscores[difficulty]:
+            highscores[difficulty] = score
         # reset game variables
         score = 0
         lives = 10
         frameCount = 0
         circlePos = [random.randint(circleRadius, 1280 - circleRadius), random.randint(circleRadius, 720 - circleRadius)]
+        circleSpeed = [random.random() * 2 + 1, random.random() * 2 + 1]
         discoveredCirclePos = [-50, -50]
         discoveredCircleSpeed = [0, 0]
 
@@ -273,6 +285,5 @@ while running:
     pygame.display.flip()
 
     clock.tick(60) # limits FPS to 60
-    frameCount += 1
 
 pygame.quit()
