@@ -210,9 +210,9 @@ while running:
         for i in range(6):
             screen.blit(rotatedArrowsSurfaces[i], (arrowsPos[i][0] - 75 / 2, arrowsPos[i][1] - 75 / 2))
         pygame.draw.circle(screen, "red", discoveredCirclePos, circleRadius)
-        pygame.draw.circle(screen, "orange", circlePos, circleRadius)
-        # for i in range(6):
-        #     pygame.draw.line(screen, "blue", arrowsPos[i], circlePos)
+        # pygame.draw.circle(screen, "orange", circlePos, circleRadius)
+        for i in range(6):
+            pygame.draw.line(screen, "blue", arrowsPos[i], circlePos)
         # display score and lives
         scoreText = font.render(f"Score: {score}", 1, "black")
         screen.blit(scoreText, (1100, 50))
