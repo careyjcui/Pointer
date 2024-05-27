@@ -208,7 +208,8 @@ while running:
         # draw game elements
         # draw the arrows
         for i in range(6):
-            screen.blit(rotatedArrowsSurfaces[i], (arrowsPos[i][0] - 75 / 2, arrowsPos[i][1] - 75 / 2))
+            angle = math.degrees(math.atan2(circlePos[1] - arrowsPos[i][1], circlePos[0] - arrowsPos[i][0]))
+            pygame.draw.polygon(screen, "black", [(arrowsPos[i][0] + math.cos(math.radians(angle + 135)) * 75 / 2 * math.sqrt(2), arrowsPos[i][1] + math.sin(math.radians(angle + 135)) * 75 / 2 * math.sqrt(2)), (arrowsPos[i][0] + math.cos(math.radians(angle)) * 75 / 2, arrowsPos[i][1] + math.sin(math.radians(angle)) * 75 / 2), (arrowsPos[i][0] + math.cos(math.radians(angle + 225)) * 75 / 2 * math.sqrt(2), arrowsPos[i][1] + math.sin(math.radians(angle + 225)) * 75 / 2 * math.sqrt(2)), (arrowsPos[i][0] + math.cos(math.radians(angle + 180)) * 25 / 2, arrowsPos[i][1] + math.sin(math.radians(angle + 180)) * 25 / 2)])
         pygame.draw.circle(screen, "red", discoveredCirclePos, circleRadius)
         # pygame.draw.circle(screen, "orange", circlePos, circleRadius)
         for i in range(6):
