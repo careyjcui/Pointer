@@ -56,11 +56,11 @@ impossibleRect = impossibleButton.get_rect(midtop = (640, 450))
 impossibleText = ["The arrows rotate", "The circle bounces"]
 instructionsTitle = largeFont.render("How to play", 1, "black")
 instructionsTitleRect = instructionsTitle.get_rect(midtop = (640, 100))
-instructionsText = ["The goal of this game is to find the hidden circles on the screen.", "You cannot see the circles, only the arrows can.", "Click on the spot where all the arrows are pointing towards to reveal the circle.", "Be careful, if you click on an incorrect location you will lose a life!"]
+instructionsText = ["The goal of this game is to find the hidden circles on the screen.", "You cannot see the circles, only the arrows can.", "Click on the spot where all the arrows are pointing towards to reveal the circle.", "Be careful, if you click on an incorrect location you will lose a life!", "The last circle you found will be shown."]
 loseText = largeFont.render("Game Over", 1, "black")
 loseRect = loseText.get_rect(midtop = (640, 50))
 restartButton = font.render("Restart", 1, "black")
-restartRect = restartButton.get_rect(midtop = (640, 600))
+restartRect = restartButton.get_rect(midtop = (640, 550))
 returnButton = font.render("Return", 1, "black")
 returnRect = returnButton.get_rect(midtop = (640, 650))
 
@@ -74,9 +74,7 @@ frameCount = 0
 file = open("savefile.txt", "r")
 saveData = file.readline().split(" ")
 file.close()
-highscores = [0, 0, 0, 0]
-for i in range(4):
-    highscores[i] = int(saveData[i])
+highscores = [int(highscore) for highscore in saveData]
 
 # circle variables
 circleRadius = 50
@@ -87,13 +85,8 @@ discoveredCircleSpeed = [0, 0]
 
 # arrow variables
 arrowsPos = [None for i in range(6)]
-baseArrowSurface = pygame.Surface((75, 75))
-# draw the arrow on the base surface
-pygame.draw.polygon(baseArrowSurface, "purple", [(0, 0), (0, 75), (75 / 2, 0)])
-pygame.draw.polygon(baseArrowSurface, "purple", [(75, 0), (75, 75), (75 / 2, 0)])
-pygame.draw.polygon(baseArrowSurface, "purple", [(0, 75), (75, 75), (75 / 2, 50)])
-rotatedArrowsSurfaces = [None for i in range(6)]
 
+# main loop
 while running:
     # poll for events
     for event in pygame.event.get():
@@ -127,6 +120,10 @@ while running:
                 # collision detection between cursor and reset button
                 if resetRect.collidepoint(mousePos):
                     highscores = [0, 0, 0, 0]
+                    # write highscores to save file
+                    file = open("savefile.txt", "w")
+                    file.write(f"{highscores[0]} {highscores[1]} {highscores[2]} {highscores[3]}")
+                    file.close()
 
             elif gameState == "difficulty":
                 # collision detection between cursor and normal button
@@ -190,10 +187,6 @@ while running:
             for i in range(6):
                 arrowsPos[i] = [640 + math.cos(math.radians(frameCount / 2 + i * 60)) * 250, 360 + math.sin(math.radians(frameCount / 2 + i * 60)) * 250]
 
-        # rotate the arrows
-        for i in range(6):
-            rotatedArrowsSurfaces[i] = pygame.transform.rotate(baseArrowSurface, -(math.degrees(math.atan2(circlePos[1] - arrowsPos[i][1], circlePos[0] - arrowsPos[i][0])) + 90))
-
         # lose condition
         if lives == 0:
             loseSound.play()
@@ -208,8 +201,8 @@ while running:
         # draw game elements
         # draw the arrows
         for i in range(6):
-            angle = math.degrees(math.atan2(circlePos[1] - arrowsPos[i][1], circlePos[0] - arrowsPos[i][0]))
-            pygame.draw.polygon(screen, "black", [(arrowsPos[i][0] + math.cos(math.radians(angle + 135)) * 75 / 2 * math.sqrt(2), arrowsPos[i][1] + math.sin(math.radians(angle + 135)) * 75 / 2 * math.sqrt(2)), (arrowsPos[i][0] + math.cos(math.radians(angle)) * 75 / 2, arrowsPos[i][1] + math.sin(math.radians(angle)) * 75 / 2), (arrowsPos[i][0] + math.cos(math.radians(angle + 225)) * 75 / 2 * math.sqrt(2), arrowsPos[i][1] + math.sin(math.radians(angle + 225)) * 75 / 2 * math.sqrt(2)), (arrowsPos[i][0] + math.cos(math.radians(angle + 180)) * 25 / 2, arrowsPos[i][1] + math.sin(math.radians(angle + 180)) * 25 / 2)])
+            angle = math.atan2(circlePos[1] - arrowsPos[i][1], circlePos[0] - arrowsPos[i][0])
+            pygame.draw.polygon(screen, "black", [(arrowsPos[i][0] + math.cos(angle + 3 * math.pi / 4) * 75 / 2 * math.sqrt(2), arrowsPos[i][1] + math.sin(angle + 3 * math.pi / 4) * 75 / 2 * math.sqrt(2)), (arrowsPos[i][0] + math.cos(angle) * 75 / 2, arrowsPos[i][1] + math.sin(angle) * 75 / 2), (arrowsPos[i][0] + math.cos(angle + 5 * math.pi / 4) * 75 / 2 * math.sqrt(2), arrowsPos[i][1] + math.sin(angle + 5 * math.pi / 4) * 75 / 2 * math.sqrt(2)), (arrowsPos[i][0] + math.cos(angle + math.pi) * 25 / 2, arrowsPos[i][1] + math.sin(angle + math.pi) * 25 / 2)])
         pygame.draw.circle(screen, "red", discoveredCirclePos, circleRadius)
         # pygame.draw.circle(screen, "orange", circlePos, circleRadius)
         for i in range(6):
@@ -285,6 +278,10 @@ while running:
         # update highscore
         if score > highscores[difficulty]:
             highscores[difficulty] = score
+            # write highscores to save file
+            file = open("savefile.txt", "w")
+            file.write(f"{highscores[0]} {highscores[1]} {highscores[2]} {highscores[3]}")
+            file.close()
         # reset game variables
         score = 0
         lives = 10
@@ -297,11 +294,7 @@ while running:
     # flip() the display
     pygame.display.flip()
 
-    clock.tick(60) # limits FPS to 60
+    # limits FPS to 60
+    clock.tick(60)
 
 pygame.quit()
-
-# write highscores to save file
-file = open("savefile.txt", "w")
-file.write(f"{highscores[0]} {highscores[1]} {highscores[2]} {highscores[3]}")
-file.close()
