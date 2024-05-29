@@ -86,6 +86,18 @@ discoveredCircleSpeed = [0, 0]
 # arrow variables
 arrowsPos = [None for i in range(6)]
 
+def save(data):
+    file = open("savefile.txt", "w")
+    file.write(data)
+    file.close()
+
+def drawText(text, highscore = None, **kwargs):
+    for i in range(len(text)):
+        line = font.render(text[i], 1, "black")
+        screen.blit(line, (100, 300 + 50 * i))
+    if highscore != None:
+        screen.blit(font.render(f"Highscore: {highscore}", 1, "black"), (100, 450))
+        
 # main loop
 while running:
     # poll for events
@@ -121,9 +133,7 @@ while running:
                 if resetRect.collidepoint(mousePos):
                     highscores = [0, 0, 0, 0]
                     # write highscores to save file
-                    file = open("savefile.txt", "w")
-                    file.write(f"{highscores[0]} {highscores[1]} {highscores[2]} {highscores[3]}")
-                    file.close()
+                    save(f"{highscores[0]} {highscores[1]} {highscores[2]} {highscores[3]}")
 
             elif gameState == "difficulty":
                 # collision detection between cursor and normal button
@@ -205,13 +215,11 @@ while running:
             pygame.draw.polygon(screen, "black", [(arrowsPos[i][0] + math.cos(angle + 3 * math.pi / 4) * 75 / 2 * math.sqrt(2), arrowsPos[i][1] + math.sin(angle + 3 * math.pi / 4) * 75 / 2 * math.sqrt(2)), (arrowsPos[i][0] + math.cos(angle) * 75 / 2, arrowsPos[i][1] + math.sin(angle) * 75 / 2), (arrowsPos[i][0] + math.cos(angle + 5 * math.pi / 4) * 75 / 2 * math.sqrt(2), arrowsPos[i][1] + math.sin(angle + 5 * math.pi / 4) * 75 / 2 * math.sqrt(2)), (arrowsPos[i][0] + math.cos(angle + math.pi) * 25 / 2, arrowsPos[i][1] + math.sin(angle + math.pi) * 25 / 2)])
         pygame.draw.circle(screen, "red", discoveredCirclePos, circleRadius)
         # pygame.draw.circle(screen, "orange", circlePos, circleRadius)
-        for i in range(6):
-            pygame.draw.line(screen, "blue", arrowsPos[i], circlePos)
+        for arrowPos in arrowsPos:
+            pygame.draw.line(screen, "blue", arrowPos, circlePos)
         # display score and lives
-        scoreText = font.render(f"Score: {score}", 1, "black")
-        screen.blit(scoreText, (1100, 50))
-        livesText = font.render(f"Lives: {lives}", 1, "black")
-        screen.blit(livesText, (50, 50))
+        screen.blit(font.render(f"Score: {score}", 1, "black"), (1100, 50))
+        screen.blit(font.render(f"Lives: {lives}", 1, "black"), (50, 50))
 
     elif gameState == "start":
         screen.fill("purple")
@@ -233,41 +241,23 @@ while running:
         screen.blit(returnButton, returnRect)
         # display normal difficulty information
         if normalRect.collidepoint(mousePos):
-            for i in range(len(normalText)):
-                description = font.render(normalText[i], 1, "black")
-                screen.blit(description, (100, 300 + 50 * i))
-            highscore = font.render(f"Highscore: {highscores[0]}", 1, "black")
-            screen.blit(highscore, (100, 450))
+            drawText(normalText, highscore = highscores[0])
         # display hard difficulty information
         if hardRect.collidepoint(mousePos):
-            for i in range(len(hardText)):
-                description = font.render(hardText[i], 1, "black")
-                screen.blit(description, (100, 300 + 50 * i))
-            highscore = font.render(f"Highscore: {highscores[1]}", 1, "black")
-            screen.blit(highscore, (100, 450))
+            drawText(hardText, highscore = highscores[1])
         # display extreme difficulty information
         if extremeRect.collidepoint(mousePos):
-            for i in range(len(extremeText)):
-                description = font.render(extremeText[i], 1, "black")
-                screen.blit(description, (100, 300 + 50 * i))
-            highscore = font.render(f"Highscore: {highscores[2]}", 1, "black")
-            screen.blit(highscore, (100, 450))
+            drawText(extremeText, highscore = highscores[2])
         # display impossible difficulty information
         if impossibleRect.collidepoint(mousePos):
-            for i in range(len(impossibleText)):
-                description = font.render(impossibleText[i], 1, "black")
-                screen.blit(description, (100, 300 + 50 * i))
-            highscore = font.render(f"Highscore: {highscores[3]}", 1, "black")
-            screen.blit(highscore, (100, 450))
+            drawText(impossibleText, highscore = highscores[3])
 
     elif gameState == "instructions":
         screen.fill("purple")
         # display instructions
         screen.blit(instructionsTitle, instructionsTitleRect)
         # render the instructions by line
-        for i in range(len(instructionsText)):
-            instructions = font.render(instructionsText[i], 1, "black")
-            screen.blit(instructions, (100, 300 + 50 * i))
+        drawText(instructionsText)
         screen.blit(returnButton, returnRect)
 
     elif gameState == "lose":
@@ -279,9 +269,7 @@ while running:
         if score > highscores[difficulty]:
             highscores[difficulty] = score
             # write highscores to save file
-            file = open("savefile.txt", "w")
-            file.write(f"{highscores[0]} {highscores[1]} {highscores[2]} {highscores[3]}")
-            file.close()
+            save(f"{highscores[0]} {highscores[1]} {highscores[2]} {highscores[3]}")
         # reset game variables
         score = 0
         lives = 10
