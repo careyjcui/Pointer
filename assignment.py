@@ -42,18 +42,9 @@ resetButton = font.render("Reset game", 1, "red")
 resetRect = resetButton.get_rect(midtop = (640, 600))
 difficultyText = largeFont.render("Select difficulty", 1, "black")
 difficultyRect = difficultyText.get_rect(midtop = (640, 100))
-normalButton = font.render("Normal", 1, "black")
-normalRect = normalButton.get_rect(midtop = (640, 300))
-normalText = ["The arrows stay still", "The circle stays still"]
-hardButton = font.render("Hard", 1, "black")
-hardRect = hardButton.get_rect(midtop = (640, 350))
-hardText = ["The arrows rotate", "The circle stays still"]
-extremeButton = font.render("Extreme", 1, "black")
-extremeRect = extremeButton.get_rect(midtop = (640, 400))
-extremeText = ["The arrows stay still", "The circle bounces"]
-impossibleButton = font.render("Impossible", 1, "black")
-impossibleRect = impossibleButton.get_rect(midtop = (640, 450))
-impossibleText = ["The arrows rotate", "The circle bounces"]
+difficultyButtons = [font.render("Normal", 1, "black"), font.render("Hard", 1, "black"), font.render("Extreme", 1, "black"), font.render("Impossible", 1, "black")]
+difficultyButtonsRects = [difficultyButtons[i].get_rect(midtop = (640, 300 + 50 * i)) for i in range(len(difficultyButtons))]
+difficultyDescriptions = [["The arrows stay still", "The circle stays still"], ["The arrows rotate", "The circle stays still"], ["The arrows stay still", "The circle bounces"], ["The arrows rotate", "The circle bounces"]]
 instructionsTitle = largeFont.render("How to play", 1, "black")
 instructionsTitleRect = instructionsTitle.get_rect(midtop = (640, 100))
 instructionsText = ["The goal of this game is to find the hidden circles on the screen.", "You cannot see the circles, only the arrows can.", "Click on the spot where all the arrows are pointing towards to reveal the circle.", "Be careful, if you click on an incorrect location you will lose a life!", "The last circle you found will be shown."]
@@ -136,24 +127,13 @@ while running:
                     save(f"{highscores[0]} {highscores[1]} {highscores[2]} {highscores[3]}")
 
             elif gameState == "difficulty":
-                # collision detection between cursor and normal button
-                if normalRect.collidepoint(mousePos):
-                    gameState = "game"
-                    difficulty = 0
-                    arrowsPos = [[320, 240], [640, 240], [960, 240], [320, 480], [640, 480], [960, 480]]
-                # collision detection between cursor and hard button
-                if hardRect.collidepoint(mousePos):
-                    gameState = "game"
-                    difficulty = 1
-                # collision detection between cursor and extreme button
-                if extremeRect.collidepoint(mousePos):
-                    gameState = "game"
-                    difficulty = 2
-                    arrowsPos = [[320, 240], [640, 240], [960, 240], [320, 480], [640, 480], [960, 480]]
-                # collision detection between cursor and impossible button
-                if impossibleRect.collidepoint(mousePos):
-                    gameState = "game"
-                    difficulty = 3
+                # collision detection between cursor and difficulty buttons
+                for i in range(4):
+                    # check each button against cursor position
+                    if difficultyButtonsRects[i].collidepoint(mousePos):
+                        gameState = "game"
+                        difficulty = i
+                        arrowsPos = [[320, 240], [640, 240], [960, 240], [320, 480], [640, 480], [960, 480]]
                 # collision detection between cursor and return button
                 if returnRect.collidepoint(mousePos):
                     gameState = "start"
@@ -214,9 +194,6 @@ while running:
             angle = math.atan2(circlePos[1] - arrowsPos[i][1], circlePos[0] - arrowsPos[i][0])
             pygame.draw.polygon(screen, "black", [(arrowsPos[i][0] + math.cos(angle + 3 * math.pi / 4) * 75 / 2 * math.sqrt(2), arrowsPos[i][1] + math.sin(angle + 3 * math.pi / 4) * 75 / 2 * math.sqrt(2)), (arrowsPos[i][0] + math.cos(angle) * 75 / 2, arrowsPos[i][1] + math.sin(angle) * 75 / 2), (arrowsPos[i][0] + math.cos(angle + 5 * math.pi / 4) * 75 / 2 * math.sqrt(2), arrowsPos[i][1] + math.sin(angle + 5 * math.pi / 4) * 75 / 2 * math.sqrt(2)), (arrowsPos[i][0] + math.cos(angle + math.pi) * 25 / 2, arrowsPos[i][1] + math.sin(angle + math.pi) * 25 / 2)])
         pygame.draw.circle(screen, "red", discoveredCirclePos, circleRadius)
-        # pygame.draw.circle(screen, "orange", circlePos, circleRadius)
-        for arrowPos in arrowsPos:
-            pygame.draw.line(screen, "blue", arrowPos, circlePos)
         # display score and lives
         screen.blit(font.render(f"Score: {score}", 1, "black"), (1100, 50))
         screen.blit(font.render(f"Lives: {lives}", 1, "black"), (50, 50))
@@ -234,23 +211,13 @@ while running:
         screen.fill("purple")
         # draw game elements
         screen.blit(difficultyText, difficultyRect)
-        screen.blit(normalButton, normalRect)
-        screen.blit(hardButton, hardRect)
-        screen.blit(extremeButton, extremeRect)
-        screen.blit(impossibleButton, impossibleRect)
+        # draw difficulty buttons and display difficulty descriptions
+        for i in range(4):
+            screen.blit(difficultyButtons[i], difficultyButtonsRects[i])
+            # check each button against cursor position
+            if difficultyButtonsRects[i].collidepoint(mousePos):
+                drawText(difficultyDescriptions[i], highscore = highscores[i])
         screen.blit(returnButton, returnRect)
-        # display normal difficulty information
-        if normalRect.collidepoint(mousePos):
-            drawText(normalText, highscore = highscores[0])
-        # display hard difficulty information
-        if hardRect.collidepoint(mousePos):
-            drawText(hardText, highscore = highscores[1])
-        # display extreme difficulty information
-        if extremeRect.collidepoint(mousePos):
-            drawText(extremeText, highscore = highscores[2])
-        # display impossible difficulty information
-        if impossibleRect.collidepoint(mousePos):
-            drawText(impossibleText, highscore = highscores[3])
 
     elif gameState == "instructions":
         screen.fill("purple")
