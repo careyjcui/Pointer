@@ -47,7 +47,7 @@ difficultyButtonsRects = [difficultyButtons[i].get_rect(midtop = (640, 300 + 50 
 difficultyDescriptions = [["The arrows stay still", "The circle stays still"], ["The arrows rotate", "The circle stays still"], ["The arrows stay still", "The circle bounces"], ["The arrows rotate", "The circle bounces"]]
 instructionsTitle = largeFont.render("How to play", 1, "black")
 instructionsTitleRect = instructionsTitle.get_rect(midtop = (640, 100))
-instructionsText = ["The goal of this game is to find the hidden circles on the screen.", "You cannot see the circles, only the arrows can.", "Click on the spot where all the arrows are pointing towards to reveal the circle.", "Be careful, if you click on an incorrect location you will lose a life!", "The last circle you found will be shown."]
+instructionsText = ["The goal of this game is to find the hidden circles on the screen.", "You cannot see the circles, only the arrows can.", "Click on the spot where all the arrows are pointing towards to reveal the circle.", "Click on the bullseye to get more points!", "Be careful, if you click on an incorrect location you will lose a life!", "The last circle you found will be shown."]
 loseText = largeFont.render("Game Over", 1, "black")
 loseRect = loseText.get_rect(midtop = (640, 50))
 restartButton = font.render("Restart", 1, "black")
@@ -78,11 +78,39 @@ discoveredCircleSpeed = [0, 0]
 arrowsPos = [None for i in range(6)]
 
 def save(data):
+    '''
+    Saves the specified data to the file named "savefile.txt"
+
+    Parameters
+    ----------
+    data: string
+        The string to be written to the save file.
+
+    Returns
+    -------
+    None
+    '''
     file = open("savefile.txt", "w")
     file.write(data)
     file.close()
 
 def drawText(text, highscore = None, **kwargs):
+    '''
+    Blits the list of strings, and a highscore if provided, onto the screen
+    
+    Each string in the list will take one line. The topleft corner of the first line is at (100, 300), and each new line is 50 pixels below the previous line. If the function is called with a second parameter, it will be displayed on the screen at (100, 450) as a separate line
+
+    Parameters
+    ----------
+    text: list[string]
+        The list of strings to be displayed on the screen as a block of text.
+    highscore: int, optional
+        An optional highscore to be displayed on the screen.
+
+    Returns
+    -------
+    None
+    '''
     for i in range(len(text)):
         line = font.render(text[i], 1, "black")
         screen.blit(line, (100, 300 + 50 * i))
@@ -105,11 +133,14 @@ while running:
             if gameState == "game":
                 # collision detection between cursor and hidden circle
                 if math.sqrt((mousePos[0] - circlePos[0]) ** 2 + (mousePos[1] - circlePos[1]) ** 2) <= circleRadius:
+                    if math.sqrt((mousePos[0] - circlePos[0]) ** 2 + (mousePos[1] - circlePos[1]) ** 2) <= circleRadius / 2:
+                        score += 2
+                    else:
+                        score += 1
                     discoveredCirclePos = circlePos
                     discoveredCircleSpeed = circleSpeed
                     circlePos = [random.randint(circleRadius, 1280 - circleRadius), random.randint(circleRadius, 720 - circleRadius)]
                     circleSpeed = [random.random() * 2 + 1, random.random() * 2 + 1]
-                    score += 1
                 else:
                     lives -= 1
 
@@ -194,6 +225,7 @@ while running:
             angle = math.atan2(circlePos[1] - arrowsPos[i][1], circlePos[0] - arrowsPos[i][0])
             pygame.draw.polygon(screen, "black", [(arrowsPos[i][0] + math.cos(angle + 3 * math.pi / 4) * 75 / 2 * math.sqrt(2), arrowsPos[i][1] + math.sin(angle + 3 * math.pi / 4) * 75 / 2 * math.sqrt(2)), (arrowsPos[i][0] + math.cos(angle) * 75 / 2, arrowsPos[i][1] + math.sin(angle) * 75 / 2), (arrowsPos[i][0] + math.cos(angle + 5 * math.pi / 4) * 75 / 2 * math.sqrt(2), arrowsPos[i][1] + math.sin(angle + 5 * math.pi / 4) * 75 / 2 * math.sqrt(2)), (arrowsPos[i][0] + math.cos(angle + math.pi) * 25 / 2, arrowsPos[i][1] + math.sin(angle + math.pi) * 25 / 2)])
         pygame.draw.circle(screen, "red", discoveredCirclePos, circleRadius)
+        pygame.draw.circle(screen, "orange", discoveredCirclePos, circleRadius / 2)
         # display score and lives
         screen.blit(font.render(f"Score: {score}", 1, "black"), (1100, 50))
         screen.blit(font.render(f"Lives: {lives}", 1, "black"), (50, 50))
