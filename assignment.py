@@ -8,12 +8,16 @@
 # Created:     07-May-2024
 # Updated:     
 #-----------------------------------------------------------------------------
-#I think this project deserves a level XXXXXX because ...
+#I think this project deserves a level 4+ because I met all project expectations and added extra features
 #
 #Features Added:
-#   ...
-#   ...
-#   ...
+#   Perfect rotation of arrows to point to the hidden circle using sine, cosine, and inverse tangent functions (the built-in pygame.transform.rotate function did not work so I had to make my own)
+#   Accurate collision detection between cursor and various game elements, such as circle and buttons
+#   Display score and lives while playing
+#   Player gains double points if they click inside the inner half of the hidden circle
+#   Infinitely looping background music and game over sound effect
+#   4 difficulty levels with different arrows and circle movement conditions
+#   A highscore for each difficulty that is saved even after the user closes the game
 #-----------------------------------------------------------------------------
 import pygame, random, math
 
@@ -32,26 +36,43 @@ loseSound = pygame.mixer.Sound("Assets/lose.mp3")
 # texts and buttons
 font = pygame.font.SysFont("Times New Roman", 32)
 largeFont = pygame.font.SysFont("Times New Roman", 64)
-gameTitle = largeFont.render("Pointer", 1, "black")
+
+gameTitle = largeFont.render("Pointer.", 1, "black")
 gameTitleRect = gameTitle.get_rect(midtop = (640, 100))
+
 playButton = font.render("Play", 1, "black")
 playRect = playButton.get_rect(midtop = (640, 300))
+
 instructionsButton = font.render("How to play", 1, "black")
 instructionsRect = instructionsButton.get_rect(midtop = (640, 400))
+
+creditsButton = font.render("Credits", 1, "black")
+creditsRect = creditsButton.get_rect(midtop = (640, 500))
+
 resetButton = font.render("Reset game", 1, "red")
 resetRect = resetButton.get_rect(midtop = (640, 600))
+
 difficultyText = largeFont.render("Select difficulty", 1, "black")
 difficultyRect = difficultyText.get_rect(midtop = (640, 100))
+
 difficultyButtons = [font.render("Normal", 1, "black"), font.render("Hard", 1, "black"), font.render("Extreme", 1, "black"), font.render("Impossible", 1, "black")]
 difficultyButtonsRects = [difficultyButtons[i].get_rect(midtop = (640, 300 + 50 * i)) for i in range(len(difficultyButtons))]
 difficultyDescriptions = [["The arrows stay still", "The circle stays still"], ["The arrows rotate", "The circle stays still"], ["The arrows stay still", "The circle bounces"], ["The arrows rotate", "The circle bounces"]]
+
 instructionsTitle = largeFont.render("How to play", 1, "black")
 instructionsTitleRect = instructionsTitle.get_rect(midtop = (640, 100))
 instructionsText = ["The goal of this game is to find the hidden circles on the screen.", "You cannot see the circles, only the arrows can.", "Click on the spot where all the arrows are pointing towards to reveal the circle.", "Click on the bullseye to get more points!", "Be careful, if you click on an incorrect location you will lose a life!", "The last circle you found will be shown."]
+
+creditsTitle = largeFont.render("Credits", 1, "black")
+creditsTitleRect = creditsTitle.get_rect(midtop = (640, 100))
+creditsText = ["Programmer: Carey Cui", "Advisor: Charlie Qiu", "Music: Dusty Dots from TwoDots OST by Upright T-Rex Music", "Sound effect: GTA V Wasted", "Inspired by: Point. made by Qookie Games", "Thank you for playing!"]
+
 loseText = largeFont.render("Game Over", 1, "black")
 loseRect = loseText.get_rect(midtop = (640, 50))
+
 restartButton = font.render("Restart", 1, "black")
 restartRect = restartButton.get_rect(midtop = (640, 550))
+
 returnButton = font.render("Return", 1, "black")
 returnRect = returnButton.get_rect(midtop = (640, 650))
 
@@ -62,10 +83,8 @@ difficulty = 0
 gameState = "start"
 frameCount = 0
 # read highscores from save file
-file = open("savefile.txt", "r")
-saveData = file.readline().split(" ")
-file.close()
-highscores = [int(highscore) for highscore in saveData]
+with open("savefile.txt", "r") as file:
+    highscores = [int(highscore) for highscore in file.readline().split(" ")]
 
 # circle variables
 circleRadius = 50
@@ -90,9 +109,8 @@ def save(data):
     -------
     None
     '''
-    file = open("savefile.txt", "w")
-    file.write(data)
-    file.close()
+    with open("savefile.txt", "w") as file:
+        file.write(data)
 
 def drawText(text, highscore = None, **kwargs):
     '''
@@ -111,9 +129,7 @@ def drawText(text, highscore = None, **kwargs):
     -------
     None
     '''
-    for i in range(len(text)):
-        line = font.render(text[i], 1, "black")
-        screen.blit(line, (100, 300 + 50 * i))
+    [screen.blit(font.render(text[i], 1, "black"), (100, 300 + 50 * i)) for i in range(len(text))]
     if highscore != None:
         screen.blit(font.render(f"Highscore: {highscore}", 1, "black"), (100, 450))
         
@@ -151,6 +167,9 @@ while running:
                 # collision detection between cursor and instructions button
                 if instructionsRect.collidepoint(mousePos):
                     gameState = "instructions"
+                # collision detection between cursor and credits button
+                if creditsRect.collidepoint(mousePos):
+                    gameState = "credits"
                 # collision detection between cursor and reset button
                 if resetRect.collidepoint(mousePos):
                     highscores = [0, 0, 0, 0]
@@ -169,7 +188,7 @@ while running:
                 if returnRect.collidepoint(mousePos):
                     gameState = "start"
 
-            elif gameState == "instructions":
+            elif gameState == "instructions" or gameState == "credits":
                 # collision detection between cursor and return button
                 if returnRect.collidepoint(mousePos):
                     gameState = "start"
@@ -236,6 +255,7 @@ while running:
         screen.blit(gameTitle, gameTitleRect)
         screen.blit(playButton, playRect)
         screen.blit(instructionsButton, instructionsRect)
+        screen.blit(creditsButton, creditsRect)
         screen.blit(resetButton, resetRect)
 
     elif gameState == "difficulty":
@@ -257,6 +277,14 @@ while running:
         screen.blit(instructionsTitle, instructionsTitleRect)
         # render the instructions by line
         drawText(instructionsText)
+        screen.blit(returnButton, returnRect)
+
+    elif gameState == "credits":
+        screen.fill("purple")
+        # display credits
+        screen.blit(creditsTitle, creditsTitleRect)
+        # render the credits by line
+        drawText(creditsText)
         screen.blit(returnButton, returnRect)
 
     elif gameState == "lose":
