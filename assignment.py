@@ -6,7 +6,7 @@
 #
 # Author:      Carey Cui
 # Created:     07-May-2024
-# Updated:     
+# Updated:     04-June-2024
 #-----------------------------------------------------------------------------
 #I think this project deserves a level 4+ because I met all project expectations and added extra features
 #
@@ -15,7 +15,7 @@
 #   Accurate collision detection between cursor and various game elements, such as circle and buttons
 #   Display score and lives while playing
 #   Player gains double points if they click inside the inner half of the hidden circle
-#   Infinitely looping background music and game over sound effect
+#   Infinitely looping background music and a game over sound effect
 #   4 difficulty levels with different arrows and circle movement conditions
 #   A highscore for each difficulty that is saved even after the user closes the game
 #-----------------------------------------------------------------------------
@@ -147,9 +147,10 @@ while running:
 
             # check game state
             if gameState == "game":
+                distance = math.sqrt((mousePos[0] - circlePos[0]) ** 2 + (mousePos[1] - circlePos[1]) ** 2)
                 # collision detection between cursor and hidden circle
-                if math.sqrt((mousePos[0] - circlePos[0]) ** 2 + (mousePos[1] - circlePos[1]) ** 2) <= circleRadius:
-                    if math.sqrt((mousePos[0] - circlePos[0]) ** 2 + (mousePos[1] - circlePos[1]) ** 2) <= circleRadius / 2:
+                if distance <= circleRadius:
+                    if distance <= circleRadius / 2:
                         score += 2
                     else:
                         score += 1
@@ -183,7 +184,7 @@ while running:
                     if difficultyButtonsRects[i].collidepoint(mousePos):
                         gameState = "game"
                         difficulty = i
-                        arrowsPos = [[320, 240], [640, 240], [960, 240], [320, 480], [640, 480], [960, 480]]
+                        arrowsPos = [[320 * i, 240 * j] for i in range(1, 4) for j in range(1, 3)]
                 # collision detection between cursor and return button
                 if returnRect.collidepoint(mousePos):
                     gameState = "start"
@@ -223,9 +224,7 @@ while running:
                 discoveredCircleSpeed[1] *= -1
 
         # move the arrows
-        if difficulty == 1 or difficulty == 3:
-            for i in range(6):
-                arrowsPos[i] = [640 + math.cos(math.radians(frameCount / 2 + i * 60)) * 250, 360 + math.sin(math.radians(frameCount / 2 + i * 60)) * 250]
+        if difficulty == 1 or difficulty == 3: arrowsPos = [[640 + math.cos(math.radians(frameCount / 2 + i * 60)) * 250, 360 + math.sin(math.radians(frameCount / 2 + i * 60)) * 250] for i in range(6)]
 
         # lose condition
         if lives == 0:
@@ -241,8 +240,10 @@ while running:
         # draw game elements
         # draw the arrows
         for i in range(6):
-            angle = math.atan2(circlePos[1] - arrowsPos[i][1], circlePos[0] - arrowsPos[i][0])
-            pygame.draw.polygon(screen, "black", [(arrowsPos[i][0] + math.cos(angle + 3 * math.pi / 4) * 75 / 2 * math.sqrt(2), arrowsPos[i][1] + math.sin(angle + 3 * math.pi / 4) * 75 / 2 * math.sqrt(2)), (arrowsPos[i][0] + math.cos(angle) * 75 / 2, arrowsPos[i][1] + math.sin(angle) * 75 / 2), (arrowsPos[i][0] + math.cos(angle + 5 * math.pi / 4) * 75 / 2 * math.sqrt(2), arrowsPos[i][1] + math.sin(angle + 5 * math.pi / 4) * 75 / 2 * math.sqrt(2)), (arrowsPos[i][0] + math.cos(angle + math.pi) * 25 / 2, arrowsPos[i][1] + math.sin(angle + math.pi) * 25 / 2)])
+            arrowX = arrowsPos[i][0]
+            arrowY = arrowsPos[i][1]
+            angle = math.atan2(circlePos[1] - arrowY, circlePos[0] - arrowX)
+            pygame.draw.polygon(screen, "black", [(arrowX + math.cos(angle + 3 * math.pi / 4) * 75 / 2 * math.sqrt(2), arrowY + math.sin(angle + 3 * math.pi / 4) * 75 / 2 * math.sqrt(2)), (arrowX + math.cos(angle) * 75 / 2, arrowY + math.sin(angle) * 75 / 2), (arrowX + math.cos(angle + 5 * math.pi / 4) * 75 / 2 * math.sqrt(2), arrowY + math.sin(angle + 5 * math.pi / 4) * 75 / 2 * math.sqrt(2)), (arrowX + math.cos(angle + math.pi) * 25 / 2, arrowY + math.sin(angle + math.pi) * 25 / 2)])
         pygame.draw.circle(screen, "red", discoveredCirclePos, circleRadius)
         pygame.draw.circle(screen, "orange", discoveredCirclePos, circleRadius / 2)
         # display score and lives
